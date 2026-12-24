@@ -1,5 +1,6 @@
-import { EditorState, basicSetup } from "@codemirror/basic-setup";
-import { defaultTabBinding } from "@codemirror/commands";
+import { basicSetup } from "codemirror";
+import { EditorState } from "@codemirror/state";
+import { indentWithTab } from "@codemirror/commands";
 import { EditorView, keymap } from "@codemirror/view";
 import { json } from "@codemirror/lang-json";
 
@@ -9,24 +10,20 @@ export default function setupEditors() {
 
   const basicExtensions = [
     basicSetup,
-    keymap.of([defaultTabBinding]),
+    keymap.of([indentWithTab]),
     json(),
     EditorState.tabSize.of(2),
   ];
 
   const requestEditor = new EditorView({
-    state: EditorState.create({
-      doc: "{\n\t\n}",
-      extensions: basicExtensions,
-    }),
+    doc: "{\n\t\n}",
+    extensions: basicExtensions,
     parent: jsonRequestBody,
   });
 
   const responseEditor = new EditorView({
-    state: EditorState.create({
-      doc: "{}",
-      extensions: [...basicExtensions, EditorView.editable.of(false)],
-    }),
+    doc: "{}",
+    extensions: [...basicExtensions, EditorView.editable.of(false)],
     parent: jsonResponseBody,
   });
 

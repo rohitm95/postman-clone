@@ -2,202 +2,155 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <script src="script.js" type="module"></script>
+    <meta name="theme-color" content="#111827" />
     <title>Postman Clone</title>
     <link rel="icon" href="postman-icon.ico" type="image/x-icon" />
+    <script src="script.js" type="module"></script>
   </head>
   <body>
-    <div class="p-4">
-      <form data-form>
-        <div class="input-group mb-4">
-          <select class="form-select flex-grow-0 w-auto" data-method>
-            <option value="GET" selected>GET</option>
-            <option value="POST">POST</option>
-            <option value="PUT">PUT</option>
-            <option value="PATCH">PATCH</option>
-            <option value="DELETE">DELETE</option>
-          </select>
-          <input
-            data-url
-            required
-            class="form-control"
-            type="url"
-            placeholder="https://example.com"
-          />
-          <button type="submit" class="btn btn-primary">Send</button>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">Postman Clone</div>
+        <div class="sidebar-actions">
+          <button id="new-request" class="btn btn-primary btn-sm">New request</button>
+          <button id="theme-toggle" class="btn btn-outline-secondary btn-sm" aria-label="Toggle theme">Theme</button>
         </div>
-        <ul class="nav nav-tabs" role="tablist">
-          <li class="nav-item" role="presentation">
-            <button
-              class="nav-link active"
-              id="query-params-tab"
-              data-bs-toggle="tab"
-              data-bs-target="#query-params"
-              type="button"
-              role="tab"
-              aria-controls="query-params"
-              aria-selected="true"
-            >
-              Query Params
-            </button>
-          </li>
-          <li class="nav-item" role="presentation">
-            <button
-              class="nav-link"
-              id="request-headers-tab"
-              data-bs-toggle="tab"
-              data-bs-target="#request-headers"
-              type="button"
-              role="tab"
-              aria-controls="request-headers"
-              aria-selected="false"
-            >
-              Headers
-            </button>
-          </li>
-          <li class="nav-item" role="presentation">
-            <button
-              class="nav-link"
-              id="json-tab"
-              data-bs-toggle="tab"
-              data-bs-target="#json"
-              type="button"
-              role="tab"
-              aria-controls="json"
-              aria-selected="true"
-            >
-              JSON
-            </button>
-          </li>
-        </ul>
-        <div class="tab-content p-3 border-top-0 border">
-          <div
-            class="tab-pane fade show active"
-            id="query-params"
-            role="tabpanel"
-            aria-labelledby="query-params-tab"
-          >
-            <div data-query-params></div>
-            <button
-              data-add-query-param-btn
-              class="btn btn-outline-success mt-2"
-              type="button"
-            >
-              Add
-            </button>
+        <input id="global-search" class="form-control form-control-sm" placeholder="Search requests..." />
+        <nav class="sidebar-nav">
+          <button class="nav-link active" data-sidebar="collections">Collections</button>
+          <button class="nav-link" data-sidebar="history">History</button>
+          <button class="nav-link" data-sidebar="environments">Environments</button>
+        </nav>
+        <div id="sidebar-content" class="sidebar-content"></div>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div id="tabs" class="tabs"></div>
+          <div class="topbar-actions">
+            <button id="sync-btn" class="btn btn-outline-secondary btn-sm">Cloud sync</button>
+            <button id="git-btn" class="btn btn-outline-secondary btn-sm">Git</button>
+            <button id="import-export-btn" class="btn btn-outline-secondary btn-sm">Import / Export</button>
+            <button id="save-btn" class="btn btn-outline-secondary btn-sm">Save</button>
+            <button id="duplicate-btn" class="btn btn-outline-secondary btn-sm">Duplicate</button>
+            <button id="run-btn" class="btn btn-outline-secondary btn-sm">Run collection</button>
           </div>
-          <div
-            class="tab-pane fade"
-            id="request-headers"
-            role="tabpanel"
-            aria-labelledby="request-headers-tab"
-          >
-            <div data-request-headers></div>
-            <button
-              data-add-request-header-btn
-              class="btn btn-outline-success mt-2"
-              type="button"
-            >
-              Add
-            </button>
+        </header>
+
+        <section class="request-pane">
+          <div class="request-line">
+            <select id="method" class="form-select method-select">
+              <option>GET</option><option>POST</option><option>PUT</option>
+              <option>PATCH</option><option>DELETE</option><option>OPTIONS</option><option>HEAD</option>
+            </select>
+            <input id="url" class="form-control" type="url" placeholder="https://api.example.com/resource" />
+            <button id="send-btn" class="btn btn-primary">Send</button>
+            <button id="cancel-btn" class="btn btn-outline-danger" disabled>Cancel</button>
           </div>
-          <div
-            class="tab-pane fade"
-            id="json"
-            role="tabpanel"
-            aria-labelledby="json-tab"
-          >
-            <div
-              data-json-request-body
-              class="overflow-auto"
-              style="max-height: 200px"
-            ></div>
+
+          <div class="request-options">
+            <label>Environment
+              <select id="environment-select" class="form-select form-select-sm"></select>
+            </label>
+            <label>Timeout (ms)<input id="timeout" class="form-control form-control-sm" type="number" value="30000" /></label>
+            <label class="form-check"><input id="redirects" class="form-check-input" type="checkbox" checked /> Follow redirects</label>
+            <label>Proxy URL<input id="proxy-url" class="form-control form-control-sm" placeholder="Optional CORS proxy" /></label>
           </div>
+
+          <div class="tabs request-tabs">
+            <button class="tab active" data-request-tab="params">Params</button>
+            <button class="tab" data-request-tab="headers">Headers</button>
+            <button class="tab" data-request-tab="body">Body</button>
+            <button class="tab" data-request-tab="auth">Auth</button>
+            <button class="tab" data-request-tab="tests">Tests</button>
+          </div>
+
+          <div id="request-tab-content" class="request-tab-content">
+            <div data-request-panel="params">
+              <div id="params-list" class="key-value-list"></div>
+              <button id="add-param" class="btn btn-outline-success btn-sm">Add parameter</button>
+            </div>
+            <div data-request-panel="headers" class="d-none">
+              <div id="headers-list" class="key-value-list"></div>
+              <button id="add-header" class="btn btn-outline-success btn-sm">Add header</button>
+            </div>
+            <div data-request-panel="body" class="d-none">
+              <select id="body-mode" class="form-select form-select-sm mb-2">
+                <option value="none">No body</option>
+                <option value="json">JSON</option>
+                <option value="text">Raw text</option>
+                <option value="form">Form data</option>
+                <option value="urlencoded">URL encoded</option>
+                <option value="multipart">Multipart</option>
+                <option value="graphql">GraphQL</option>
+              </select>
+              <div id="body-json" data-json-request-body></div>
+              <textarea id="body-text" class="form-control d-none" rows="8"></textarea>
+              <div id="body-pairs" class="d-none"></div>
+              <input id="body-file" class="form-control d-none" type="file" />
+              <div id="graphql-fields" class="d-none">
+                <input id="graphql-query" class="form-control mb-2" placeholder="GraphQL query" />
+                <textarea id="graphql-variables" class="form-control" rows="5" placeholder="Variables JSON"></textarea>
+              </div>
+            </div>
+            <div data-request-panel="auth" class="d-none">
+              <select id="auth-type" class="form-select form-select-sm mb-2">
+                <option value="none">No auth</option>
+                <option value="bearer">Bearer token</option>
+                <option value="basic">Basic auth</option>
+                <option value="apikey">API key</option>
+                <option value="oauth2">OAuth 2.0 PKCE</option>
+              </select>
+              <div id="auth-fields"></div>
+            </div>
+            <div data-request-panel="tests" class="d-none">
+              <label>Pre-request script</label>
+              <textarea id="pre-script" class="form-control mb-2" rows="5" placeholder="request.url = request.url.replace(...)"></textarea>
+              <label>Post-response test script</label>
+              <textarea id="test-script" class="form-control" rows="8" placeholder="pm.test('status', () => pm.expect(response.status).toBe(200));"></textarea>
+              <div id="test-results" class="test-results"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="response-pane">
+          <div class="response-toolbar">
+            <span id="response-status">Not sent</span>
+            <span id="response-time"></span>
+            <span id="response-size"></span>
+            <button id="format-response" class="btn btn-outline-secondary btn-sm">Format JSON</button>
+            <button id="copy-response" class="btn btn-outline-secondary btn-sm">Copy</button>
+            <button id="download-response" class="btn btn-outline-secondary btn-sm">Download</button>
+            <input id="response-search" class="form-control form-control-sm" placeholder="Search response" />
+          </div>
+          <div class="tabs response-tabs">
+            <button class="tab active" data-response-tab="body">Body</button>
+            <button class="tab" data-response-tab="headers">Headers</button>
+            <button class="tab" data-response-tab="cookies">Cookies</button>
+            <button class="tab" data-response-tab="preview">Preview</button>
+            <button class="tab" data-response-tab="details">Details</button>
+          </div>
+          <div id="response-body" data-json-response-body></div>
+          <div id="response-headers" class="d-none"></div>
+          <div id="response-cookies" class="d-none"></div>
+          <iframe id="response-preview" class="d-none" sandbox="allow-same-origin"></iframe>
+          <pre id="response-details" class="d-none"></pre>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="modal">
+      <form method="dialog" class="modal-card">
+        <div class="modal-header"><h2 id="modal-title"></h2><button value="cancel" aria-label="Close">×</button></div>
+        <div id="modal-body"></div>
+        <div class="modal-footer">
+          <button value="cancel" class="btn btn-outline-secondary">Close</button>
+          <button id="modal-submit" value="default" class="btn btn-primary">Apply</button>
         </div>
       </form>
-      <div class="mt-4 d-none" data-response-section>
-        <h3>Response</h3>
-        <div class="d-flex my-2">
-          <div class="me-3">Status: <span data-status></span></div>
-          <div class="me-3">Time: <span data-time></span>ms</div>
-          <div class="me-3">Size: <span data-size></span></div>
-        </div>
-        <ul class="nav nav-tabs" role="tablist">
-          <li class="nav-item" role="presentation">
-            <button
-              class="nav-link active"
-              id="body-tab"
-              data-bs-toggle="tab"
-              data-bs-target="#body"
-              type="button"
-              role="tab"
-              aria-controls="body"
-              aria-selected="true"
-            >
-              Body
-            </button>
-          </li>
-          <li class="nav-item" role="presentation">
-            <button
-              class="nav-link"
-              id="response-headers-tab"
-              data-bs-toggle="tab"
-              data-bs-target="#response-headers"
-              type="button"
-              role="tab"
-              aria-controls="response-headers"
-              aria-selected="false"
-            >
-              Headers
-            </button>
-          </li>
-        </ul>
-        <div class="tab-content p-3 border-top-0 border">
-          <div
-            class="tab-pane fade show active"
-            id="body"
-            role="tabpanel"
-            aria-labelledby="body-tab"
-          >
-            <div
-              data-json-response-body
-              class="overflow-auto"
-              style="max-height: 200px"
-            ></div>
-          </div>
-          <div
-            class="tab-pane fade"
-            id="response-headers"
-            role="tabpanel"
-            aria-labelledby="response-headers-tab"
-          >
-            <div
-              style="
-                display: grid;
-                grid-template-columns: auto 1fr;
-                gap: 0.5rem 2rem;
-              "
-              data-response-headers
-            ></div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <template data-key-value-template>
-      <div class="input-group mt-2" data-key-value-pair>
-        <input type="text" class="form-control" data-key placeholder="Key" />
-        <input
-          type="text"
-          class="form-control"
-          data-value
-          placeholder="Value"
-        />
-        <button class="btn btn-outline-danger" type="button" data-remove-btn>
-          Remove
-        </button>
-      </div>
-    </template>
+    </dialog>
+
+    <div id="toast" role="status" aria-live="polite"></div>
   </body>
 </html>
